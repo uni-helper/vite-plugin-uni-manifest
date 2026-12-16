@@ -1,8 +1,9 @@
 import type { UserManifestConfig } from './config'
 
 /**
- * Default manifest configuration matching the uni-app preset.
- * {@link https://github.com/dcloudio/uni-preset-vue/blob/vite-alpha/src/manifest.json}
+ * Default manifest configuration for a uni-app project.
+ * Matches the uni-app preset.
+ * See <https://github.com/dcloudio/uni-preset-vue/blob/vite-alpha/src/manifest.json>.
  */
 export const defaultManifestConfig: UserManifestConfig = {
   'name': '',
@@ -67,4 +68,22 @@ export const defaultManifestConfig: UserManifestConfig = {
     enable: false,
   },
   'vueVersion': '3',
+}
+
+/**
+ * Default manifest configuration for a uni-app x project.
+ * Enables vapor mode and TypeScript for UVUE files.
+ * VDOM mode and UTS are not supported.
+ * See <https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html>.
+ */
+export const defaultUniAppXManifestConfig: UserManifestConfig = {
+  'name': '',
+  'appid': '',
+  'description': '',
+  'versionName': '1.0.0',
+  'versionCode': '100',
+  'uni-app-x': {
+    'vapor': true,
+    'vapor-default-script-lang': 'ts',
+  },
 }

@@ -22,11 +22,17 @@ export interface OutputSpec {
   eol: '\n' | '\r\n'
   /** Append `eol` after the closing brace. */
   finalNewline: boolean
+  /**
+   * Write to the project root when `outDir` and `UNI_INPUT_DIR` are unset.
+   * Use this flag for a uni-app x project.
+   */
+  uniAppX?: boolean
 }
 
 /** Derive the output spec from resolved plugin options. */
 export function resolveOutputSpec(
   options: Pick<ResolvedOptions, 'cwd' | 'outDir' | 'minify' | 'indent' | 'eol' | 'insertFinalNewline'>,
+  uniAppX = false,
 ): OutputSpec {
   return {
     cwd: options.cwd,
@@ -36,18 +42,25 @@ export function resolveOutputSpec(
       : options.indent,
     eol: options.eol,
     finalNewline: options.insertFinalNewline,
+    uniAppX,
   }
 }
 
 /**
- * Absolute POSIX path of `manifest.json`: `outDir` wins over uni-app's
- * `UNI_INPUT_DIR`, which wins over `cwd/src`. Relative paths resolve against
- * the spec's `cwd`, not the process directory. `UNI_INPUT_DIR` is read on every
- * write so a generator that sets the variable late still gets the right place.
+ * Absolute POSIX path of `manifest.json`.
+ * `outDir` wins over `UNI_INPUT_DIR`. Without either one, a uni-app x project
+ * uses `cwd` and a uni-app project uses `cwd/src`. Relative paths resolve
+ * against the spec's `cwd`, not the process directory. The function reads
+ * `UNI_INPUT_DIR` on every write, so a generator that sets the variable late
+ * still writes to the right place.
  */
 function resolveManifestJsonPath(spec: OutputSpec): string {
   return normalizePath(
-    resolve(spec.cwd ?? process.cwd(), spec.outDir || process.env.UNI_INPUT_DIR || 'src', 'manifest.json'),
+    resolve(
+      spec.cwd ?? process.cwd(),
+      spec.outDir || process.env.UNI_INPUT_DIR || (spec.uniAppX ? '.' : 'src'),
+      'manifest.json',
+    ),
   )
 }
 

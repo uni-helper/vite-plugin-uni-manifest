@@ -32,5 +32,14 @@ export interface UniAppX {
    */
   'vapor-render-target'?: 'bytecode' | 'nativecode'
 
+  /**
+   * UVUE 文件和 Vue 文件的 script lang 默认值
+   *
+   * 详见 <https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html#manifest-uni-app-x>
+   *
+   * @default "ts"
+   */
+  'vapor-default-script-lang'?: 'ts' | 'js' | 'uts'
+
   [x: string]: any
 }

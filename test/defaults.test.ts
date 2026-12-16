@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultManifestConfig } from '../packages/core/src/defaults'
+import { defaultManifestConfig, defaultUniAppXManifestConfig } from '../packages/core/src/defaults'
 
 describe('defaultManifestConfig', () => {
   it('has required fields', () => {
@@ -39,5 +39,32 @@ describe('defaultManifestConfig', () => {
 
   it('has uniStatistics disabled by default', () => {
     expect(defaultManifestConfig.uniStatistics!.enable).toBe(false)
+  })
+
+  it('does not mark a uni-app project as uni-app x', () => {
+    expect('uni-app-x' in defaultManifestConfig).toBe(false)
+  })
+})
+
+describe('defaultUniAppXManifestConfig', () => {
+  it('has the required uni-app x fields', () => {
+    expect(defaultUniAppXManifestConfig.name).toBe('')
+    expect(defaultUniAppXManifestConfig.appid).toBe('')
+    expect(defaultUniAppXManifestConfig.description).toBe('')
+    expect(defaultUniAppXManifestConfig.versionName).toBe('1.0.0')
+    expect(defaultUniAppXManifestConfig.versionCode).toBe('100')
+  })
+
+  it('marks the project as uni-app x and enables vapor mode with TypeScript', () => {
+    expect(defaultUniAppXManifestConfig['uni-app-x']).toEqual({
+      'vapor': true,
+      'vapor-default-script-lang': 'ts',
+    })
+  })
+
+  it('omits uni-app fields that uni-app x does not use', () => {
+    expect('app-plus' in defaultUniAppXManifestConfig).toBe(false)
+    expect('mp-weixin' in defaultUniAppXManifestConfig).toBe(false)
+    expect('vueVersion' in defaultUniAppXManifestConfig).toBe(false)
   })
 })

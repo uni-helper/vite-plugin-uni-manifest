@@ -200,7 +200,15 @@ describe('c12 config options', () => {
     await createManifestWatcher({ outDir })
 
     const options = mockWatchConfig.mock.calls[0]![0]
-    expect(options.defaultConfig).toBe(defaultManifestConfig)
+    expect(options.defaultConfig).toBeTypeOf('function')
+    expect(options.defaultConfig({
+      configs: {
+        main: {
+          name: 'test',
+        },
+      },
+      rawConfigs: {},
+    })).toBe(defaultManifestConfig)
     expect(options.merger).toBeUndefined()
   })
 

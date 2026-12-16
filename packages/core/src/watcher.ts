@@ -6,8 +6,9 @@ import { loadConfig, watchConfig } from 'c12'
 import { createDefu } from 'defu'
 import { enable } from 'obug'
 import { loadEnv } from 'vite'
-import { defaultManifestConfig } from './defaults'
+import { defaultManifestConfig, defaultUniAppXManifestConfig } from './defaults'
 import { debug } from './logger'
+import { hasUniAppXNode, isUniAppXProject } from './project'
 import { resolveOutputSpec, writeManifestJson } from './writer'
 
 /**
@@ -24,6 +25,11 @@ export interface ManifestWatcher {
   unwatch: () => Promise<void>
 }
 
+/** Write one config with the output spec for its project type. */
+function writeConfig(config: UserManifestConfig, options: ResolvedOptions): void {
+  writeManifestJson(config, resolveOutputSpec(options, hasUniAppXNode(config)))
+}
+
 /** Load the manifest config once and write it to `manifest.json`. */
 export async function generateManifest(
   userOptions: UserOptions = {},
@@ -36,7 +42,7 @@ export async function generateManifest(
     debug.config('no manifest.config.* found, leaving manifest.json untouched')
     return
   }
-  writeManifestJson(config, resolveOutputSpec(options))
+  writeConfig(config, options)
 }
 
 /** Merge user options with defaults to produce resolved options. */
@@ -102,7 +108,11 @@ function getConfigOptions(options: ResolvedOptions): LoadConfigOptions<UserManif
   return {
     cwd: options.cwd,
     name: 'manifest',
-    defaultConfig: defaultManifestConfig,
+    // c12 calls this function after it loads the main config. The function can
+    // then select defaults from the config node, the environment, or the files.
+    defaultConfig: ({ configs }) => isUniAppXProject(options.cwd, configs.main)
+      ? defaultUniAppXManifestConfig
+      : defaultManifestConfig,
     rcFile: false,
     packageJson: false,
     merger: options.replaceArrays ? replaceArrayMerger : undefined,
@@ -134,7 +144,6 @@ export async function createManifestWatcher(
 ): Promise<ManifestWatcher> {
   const options = prepareOptions(userOptions)
   loadDotenv(options, mode)
-  const spec = resolveOutputSpec(options)
 
   const { config, unwatch, _configFile } = await watchConfig<UserManifestConfig>({
     ...getConfigOptions(options),
@@ -149,11 +158,11 @@ export async function createManifestWatcher(
         return
       }
       debug.config('config changed', diff)
-      writeManifestJson(newConfig.config, spec)
+      writeConfig(newConfig.config, options)
     },
   })
   if (_configFile)
-    writeManifestJson(config, spec)
+    writeConfig(config, options)
   else
     debug.config('no manifest.config.* found, leaving manifest.json untouched')
 

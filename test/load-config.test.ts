@@ -1,9 +1,11 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import process from 'node:process'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { generateManifest } from '../packages/core/src/watcher'
+import { clearUniAppXEnv } from './env'
 
 // Real c12 and Vite `loadEnv`: dotenv handling is not ours to mock, and this is
 // the only place the config file actually reads the variables back.
@@ -95,5 +97,98 @@ describe('dotenv loading', () => {
 
     expect(JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf-8')).name)
       .toBe('-|-|-|-')
+  })
+})
+
+describe('uni-app x projects', () => {
+  let dir: string
+  let restoreEnv: () => void
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'vite-plugin-uni-manifest-x-'))
+    restoreEnv = clearUniAppXEnv()
+    writeFileSync(join(dir, 'manifest.config.mjs'), 'export default { name: \'x-app\' }\n')
+  })
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true })
+    restoreEnv()
+  })
+
+  it('uses x defaults and the project root when UNI_APP_X is true', async () => {
+    process.env.UNI_APP_X = 'true'
+    process.env.UNI_APP_X_VAPOR = 'true'
+
+    await generateManifest({ cwd: dir }, 'development')
+
+    const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf-8'))
+    expect(manifest.name).toBe('x-app')
+    expect(manifest['uni-app-x']).toEqual({
+      'vapor': true,
+      'vapor-default-script-lang': 'ts',
+    })
+    expect(manifest['app-plus']).toBeUndefined()
+    expect(manifest.vueVersion).toBeUndefined()
+    expect(existsSync(join(dir, 'src', 'manifest.json'))).toBe(false)
+  })
+
+  it('detects App.uvue without environment variables', async () => {
+    writeFileSync(join(dir, 'App.uvue'), '<template><view /></template>\n')
+
+    await generateManifest({ cwd: dir }, 'development')
+
+    const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf-8'))
+    expect(manifest.name).toBe('x-app')
+    expect(manifest['uni-app-x'].vapor).toBe(true)
+  })
+
+  it('detects the uni-app-x node in manifest.config and keeps user values', async () => {
+    writeFileSync(join(dir, 'manifest.config.mjs'), `export default {
+  name: 'x-app',
+  'uni-app-x': {
+    'vapor': false,
+    'vapor-default-script-lang': 'js',
+  },
+}
+`)
+
+    await generateManifest({ cwd: dir }, 'development')
+
+    const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf-8'))
+    expect(manifest['uni-app-x']).toEqual({
+      'vapor': false,
+      'vapor-default-script-lang': 'js',
+    })
+    expect(manifest['app-plus']).toBeUndefined()
+  })
+
+  it('fills x defaults when manifest.config only declares an empty node', async () => {
+    writeFileSync(join(dir, 'manifest.config.mjs'), 'export default { name: \'x-app\', \'uni-app-x\': {} }\n')
+
+    await generateManifest({ cwd: dir }, 'development')
+
+    expect(JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf-8'))['uni-app-x']).toEqual({
+      'vapor': true,
+      'vapor-default-script-lang': 'ts',
+    })
+  })
+
+  it('keeps x mode from an existing manifest.json node', async () => {
+    writeFileSync(join(dir, 'manifest.json'), JSON.stringify({ 'name': 'old', 'uni-app-x': {} }))
+
+    await generateManifest({ cwd: dir }, 'development')
+
+    const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf-8'))
+    expect(manifest.name).toBe('x-app')
+    expect(manifest['uni-app-x'].vapor).toBe(true)
+  })
+
+  it('keeps the src fallback for a uni-app project without x markers', async () => {
+    await generateManifest({ cwd: dir }, 'development')
+
+    const manifest = JSON.parse(readFileSync(join(dir, 'src', 'manifest.json'), 'utf-8'))
+    expect(manifest.name).toBe('x-app')
+    expect(manifest['uni-app-x']).toBeUndefined()
+    expect(manifest.vueVersion).toBe('3')
   })
 })

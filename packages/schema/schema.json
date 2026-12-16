@@ -5363,6 +5363,16 @@
           "description": "是否启用蒸汽模式",
           "type": "boolean"
         },
+        "vapor-default-script-lang": {
+          "default": "ts",
+          "description": "UVUE 文件和 Vue 文件的 script lang 默认值\n\n详见 <https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html#manifest-uni-app-x>",
+          "enum": [
+            "ts",
+            "js",
+            "uts"
+          ],
+          "type": "string"
+        },
         "vapor-render-target": {
           "default": "bytecode",
           "description": "视图层编译目标",

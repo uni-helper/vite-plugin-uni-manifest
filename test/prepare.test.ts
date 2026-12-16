@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { VitePluginUniManifest } from '../packages/core/src/index'
+import { clearUniAppXEnv } from './env'
 
 // prepare() runs before Vite, so these tests drive the plugin factory directly
 // with a real config file and a real output directory.
@@ -63,5 +64,26 @@ describe('prepare', () => {
     await plugin.prepare()
 
     expect(readFileSync(join(dir, 'manifest.json'), 'utf-8')).toBe('{"name":"hand-written"}')
+  })
+
+  it('writes to the project root for a uni-app x project', async () => {
+    const restoreEnv = clearUniAppXEnv()
+    writeFileSync(join(dir, 'App.uvue'), '<template><view /></template>\n')
+    const plugin = VitePluginUniManifest({ cwd: dir })
+
+    try {
+      await plugin.prepare()
+
+      const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf-8'))
+      expect(manifest.name).toBe('prepared')
+      expect(manifest['uni-app-x']).toEqual({
+        'vapor': true,
+        'vapor-default-script-lang': 'ts',
+      })
+    }
+    finally {
+      restoreEnv()
+      rmSync(join(dir, 'manifest.json'), { force: true })
+    }
   })
 })

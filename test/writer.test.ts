@@ -131,6 +131,39 @@ describe('writeManifestJson', () => {
     expect(JSON.parse(readFileSync(manifestOf(join(cwdDir, 'src')), 'utf-8'))).toEqual({ name: 'cwd' })
   })
 
+  it('falls back to cwd when the spec marks a uni-app x project', () => {
+    writeManifestJson({ name: 'x' }, spec({ outDir: undefined, cwd: cwdDir, uniAppX: true }))
+
+    expect(JSON.parse(readFileSync(manifestOf(cwdDir), 'utf-8'))).toEqual({ name: 'x' })
+    expect(existsSync(manifestOf(join(cwdDir, 'src')))).toBe(false)
+  })
+
+  it('keeps outDir and UNI_INPUT_DIR ahead of the uni-app x fallback', () => {
+    mkdirSync(envDir, { recursive: true })
+    mkdirSync(customOutDir, { recursive: true })
+    process.env.UNI_INPUT_DIR = envDir
+
+    writeManifestJson({ name: 'env' }, spec({ outDir: undefined, cwd: cwdDir, uniAppX: true }))
+    writeManifestJson({ name: 'custom' }, spec({ outDir: customOutDir, cwd: cwdDir, uniAppX: true }))
+
+    expect(JSON.parse(readFileSync(manifestOf(envDir), 'utf-8'))).toEqual({ name: 'env' })
+    expect(JSON.parse(readFileSync(manifestOf(customOutDir), 'utf-8'))).toEqual({ name: 'custom' })
+  })
+
+  it('sets uniAppX from resolveOutputSpec', () => {
+    const options = {
+      cwd: cwdDir,
+      outDir: undefined,
+      minify: false,
+      indent: 2,
+      eol: '\n' as const,
+      insertFinalNewline: false,
+    }
+    writeManifestJson({ name: 'x' }, resolveOutputSpec(options, true))
+
+    expect(JSON.parse(readFileSync(manifestOf(cwdDir), 'utf-8'))).toEqual({ name: 'x' })
+  })
+
   it('uses process.cwd() when the spec has no cwd', () => {
     vi.spyOn(process, 'cwd').mockReturnValue(cwdDir)
 
