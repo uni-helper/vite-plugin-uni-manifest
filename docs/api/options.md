@@ -24,9 +24,9 @@ UniManifest({
 | 选项 | 类型 | 默认值 | 起始 | 说明 |
 | --- | --- | --- | --- | --- |
 | `cwd` | `string` | `process.env.VITE_ROOT_DIR`，没有时 `process.cwd()` | v0.2.12 | 从这里查找 `manifest.config.*` |
-| `outDir` | `string` | `UNI_INPUT_DIR`，没有时 uni-app 用 `cwd/src`，uni-app x 用 `cwd` | v0.5.1 | `manifest.json` 的输出目录。相对路径以 `cwd` 为基准，目录不存在会自动创建 |
+| `outDir` | `string` | `UNI_INPUT_DIR`；如果未设置，uni-app 用 `cwd/src`，uni-app x 用 `cwd` | v0.5.1 | `manifest.json` 的输出目录。相对路径以 `cwd` 为基准。目录不存在时，插件创建目录 |
 
-uni-app x 项目没有设置 `outDir` 和 `UNI_INPUT_DIR` 时，`manifest.json` 写到项目根目录。见 [uni-app x](/guide/uni-app-x)。
+如果 uni-app x 项目未设置 `outDir` 和 `UNI_INPUT_DIR`，插件将 `manifest.json` 写入项目根目录。见 [uni-app x](/guide/uni-app-x)。
 
 `cwd` 和 `outDir` 一起解决 monorepo 的路径问题：
 
@@ -88,4 +88,4 @@ UniManifest({ replaceArrays: true })
 
 ## 选项从哪来
 
-选项先经过一次解析补齐默认值，再折成 writer 需要的 `OutputSpec`（目录、缩进、换行符、末尾换行）。`minify` 在这一步变成 `indent: 0`，所以 writer 不需要知道 `minify`。类型定义见[编程接口](/api/programmatic#类型)。
+插件先解析选项并补齐默认值，再生成 writer 需要的 `OutputSpec`（目录、缩进、换行符、末尾换行）。`minify` 在这一步转换为 `indent: 0`，所以 writer 不需要知道 `minify`。类型定义见[编程接口](/api/programmatic#类型)。

@@ -36,7 +36,7 @@ export default defineConfig({
 
 插件自己设了 `enforce: 'pre'`，在 `plugins` 里靠前写是为了让 `manifest.json` 在同一次 `configResolved` 里更早就绪。
 
-uni-app x 项目使用项目根目录结构。`vite.config.js`、`manifest.config.ts` 和 `manifest.json` 都放在项目根目录。见 [uni-app x](/guide/uni-app-x)。
+uni-app x 项目使用项目根目录结构。将 `vite.config.js`、`manifest.config.ts` 和 `manifest.json` 放在项目根目录。见 [uni-app x](/guide/uni-app-x)。
 
 ## 下一步
 

@@ -1,5 +1,5 @@
 /**
- * 存在 uni-app-x 节点则表示为 uni-app x 项目，uni-app x 独有配置
+ * `uni-app-x` 节点标记 uni-app x 项目。该节点包含 uni-app x 独有配置。
  *
  * 详见 <https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html#manifest-uni-app-x>
  */
@@ -33,7 +33,7 @@ export interface UniAppX {
   'vapor-render-target'?: 'bytecode' | 'nativecode'
 
   /**
-   * UVUE 文件和 Vue 文件的 script lang 默认值
+   * UVUE 文件和 Vue 文件的 `script lang` 默认值
    *
    * 详见 <https://doc.dcloud.net.cn/uni-app-x/collocation/manifest.html#manifest-uni-app-x>
    *

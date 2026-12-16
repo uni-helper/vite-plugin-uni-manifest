@@ -84,9 +84,9 @@ await generateManifest(
 
 ## 支持 uni-app x 吗
 
-支持。uni-app x 只支持蒸汽模式、TypeScript 和 `.uvue`。VDOM 模式和 UTS 不在支持范围内。见 [uni-app x](/guide/uni-app-x)。
+支持。插件支持 uni-app x 蒸汽模式、TypeScript 和 `.uvue` 文件。插件不支持 VDOM 模式和 UTS。见 [uni-app x](/guide/uni-app-x)。
 
-uni-app x 项目把 `manifest.json` 放在项目根目录。插件没有设置 `outDir` 和 `UNI_INPUT_DIR` 时也写到项目根目录，不写到 `src/`。
+uni-app x 项目将 `manifest.json` 放在项目根目录。如果未设置 `outDir` 和 `UNI_INPUT_DIR`，插件也将 `manifest.json` 写入项目根目录，不写入 `src/`。
 
 ## 改完 manifest.config.ts 为什么要重启
 
@@ -106,7 +106,7 @@ pnpm i -D nodemon
 }
 ```
 
-> 提示：uni-app x 项目把上面的 `src/manifest.json` 改成 `manifest.json`。
+> 提示：在 uni-app x 项目中，将上面的 `src/manifest.json` 改为 `manifest.json`。
 
 ## 配置文件导入的模块不会热更新
 

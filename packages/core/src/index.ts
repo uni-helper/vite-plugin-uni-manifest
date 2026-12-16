@@ -13,8 +13,8 @@ export * from './writer'
  * `build` with `watch`, which is how uni-app runs mini program development) and
  * loads it once for a one-shot build.
  *
- * The plugin detects uni-app x projects. It then uses the uni-app x defaults and
- * writes `manifest.json` to the project root.
+ * For a uni-app x project, the plugin uses the uni-app x defaults and writes
+ * `manifest.json` to the project root.
  */
 export function VitePluginUniManifest(userOptions: UserOptions = {}): UniManifestPlugin {
   const plugin: UniManifestPlugin = {

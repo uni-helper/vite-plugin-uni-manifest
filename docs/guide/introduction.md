@@ -2,7 +2,7 @@
 
 `@uni-helper/vite-plugin-uni-manifest` 把 `manifest.config.*` 编译成 uni-app 的 `manifest.json`。配置用 TypeScript 写，字段类型来自 `@uni-helper/uni-manifest-types`，产物是普通的 JSON 文件。
 
-插件支持 uni-app x 蒸汽模式（vapor）+ TypeScript + `.uvue`。uni-app x 的 VDOM 模式和 UTS 不在支持范围内。见 [uni-app x](/guide/uni-app-x)。
+插件支持 uni-app x 蒸汽模式（vapor）、TypeScript 和 `.uvue` 文件。插件不支持 uni-app x 的 VDOM 模式和 UTS。见 [uni-app x](/guide/uni-app-x)。
 
 这个仓库发布三个包：
 

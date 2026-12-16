@@ -41,10 +41,11 @@ export interface Options {
   cwd?: string
   /**
    * Output directory for the generated `manifest.json`.
-   * When omitted, falls back to uni-app's `UNI_INPUT_DIR`. Without it, a
-   * uni-app x project uses `cwd` and a uni-app project uses `cwd/src`.
-   * Relative paths resolve against `cwd`, the same directory the config is
-   * loaded from.
+   * If this field is not set, the plugin uses uni-app's `UNI_INPUT_DIR`.
+   * If `UNI_INPUT_DIR` is not set, a uni-app x project uses `cwd` and a uni-app
+   * project uses `cwd/src`.
+   * The plugin resolves relative paths against `cwd`, the same directory it
+   * loads the config from.
    * @default undefined
    * @since 0.5.1
    */

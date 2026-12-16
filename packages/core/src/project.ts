@@ -2,15 +2,15 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import process from 'node:process'
 
-/** Return true when an environment flag is set and is not `'false'`. */
+/** Return true if an environment flag is set and its value is not `'false'`. */
 function isFlagEnabled(value: string | undefined): boolean {
   return value !== undefined && value !== '' && value !== 'false'
 }
 
 /**
- * Return true when a manifest config contains a `'uni-app-x'` node.
+ * Return true if a manifest config contains a `'uni-app-x'` node.
  *
- * A node marks the project as a uni-app x project in the official manifest format.
+ * In the official manifest format, this node marks a uni-app x project.
  */
 export function hasUniAppXNode(config: unknown): boolean {
   if (typeof config !== 'object' || config === null || Array.isArray(config))
@@ -20,7 +20,7 @@ export function hasUniAppXNode(config: unknown): boolean {
   return (config as Record<string, unknown>)['uni-app-x'] != null
 }
 
-/** Read a `manifest.json` file and report whether it contains a `'uni-app-x'` node. */
+/** Read a `manifest.json` file. Return true if the file contains a `'uni-app-x'` node. */
 function manifestFileHasUniAppXNode(file: string): boolean {
   if (!existsSync(file))
     return false
@@ -33,18 +33,17 @@ function manifestFileHasUniAppXNode(file: string): boolean {
 }
 
 /**
- * Detect whether the project is a uni-app x project.
+ * Check whether the project is a uni-app x project.
  *
  * The function checks these sources in order:
  * 1. The manifest config contains a `'uni-app-x'` node.
- * 2. `UNI_APP_X` is not `'false'`, and `UNI_APP_X`, `UNI_APP_X_VAPOR`, or
- *    `UNI_APP_X_DOM2` is enabled.
- * 3. The project root contains `App.uvue`.
- * 4. The existing root or input `manifest.json` contains a `'uni-app-x'` node.
+ * 2. `UNI_APP_X` is not `'false'`, and at least one of `UNI_APP_X`,
+ *    `UNI_APP_X_VAPOR`, or `UNI_APP_X_DOM2` is set to an enabled value.
+ * 3. The project root or `UNI_INPUT_DIR` contains an `App.uvue` file.
+ * 4. The root or input `manifest.json` contains a `'uni-app-x'` node.
  *
- * `UNI_APP_X` is the compiler flag. HBuilderX sets the vapor flags for vapor
- * builds. An existing `uni-app-x` node keeps a project on the uni-app x path
- * after the first run.
+ * `UNI_APP_X` is the compiler flag. HBuilderX sets the vapor flags for vapor builds.
+ * An existing `uni-app-x` node keeps a project on the uni-app x path after the first run.
  */
 export function isUniAppXProject(cwd: string | undefined, config?: unknown): boolean {
   if (hasUniAppXNode(config))

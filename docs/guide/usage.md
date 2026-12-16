@@ -30,13 +30,13 @@ export default defineManifestConfig({
 - 不读 `package.json` 里的字段
 - 配置文件从 `cwd` 里找，默认是 `VITE_ROOT_DIR`（uni-app 注入的项目根），没有该环境变量时用 `process.cwd()`
 
-没写到的字段用内置的默认配置补齐。uni-app 项目的默认值参考 [uni-preset-vue](https://github.com/dcloudio/uni-preset-vue/blob/vite-alpha/src/manifest.json)。
+如果字段未在配置文件中定义，插件使用内置默认配置补全。uni-app 项目的默认值参考 [uni-preset-vue](https://github.com/dcloudio/uni-preset-vue/blob/vite-alpha/src/manifest.json)。
 
-uni-app x 项目使用另一套默认配置。`manifest.config.*` 含 `uni-app-x` 节点、项目中有 `App.uvue`，或设置了 `UNI_APP_X` 等环境变量时，插件自动选用这套配置。这套配置写入 `uni-app-x` 节点，并设置 `vapor: true` 和 `vapor-default-script-lang: 'ts'`。见 [uni-app x](/guide/uni-app-x)。
+uni-app x 项目使用另一套默认配置。如果 `manifest.config.*` 包含 `uni-app-x` 节点、项目包含 `App.uvue` 或设置了 `UNI_APP_X` 等环境变量，插件使用这套配置。这套配置包含 `uni-app-x` 节点，并设置 `vapor: true` 和 `vapor-default-script-lang: 'ts'`。见 [uni-app x](/guide/uni-app-x)。
 
 ## 生成到哪个文件
 
-默认写到 uni-app 的输入目录：`UNI_INPUT_DIR`（通常是 `src/`），该变量不存在时，uni-app 项目写 `cwd/src`，uni-app x 项目写 `cwd`（项目根目录）。用 `outDir` 改位置：
+插件默认写入 uni-app 的输入目录：`UNI_INPUT_DIR`（通常是 `src/`）。如果未设置 `UNI_INPUT_DIR`，uni-app 项目写入 `cwd/src`，uni-app x 项目写入 `cwd`（项目根目录）。使用 `outDir` 更改位置：
 
 ```ts
 UniManifest({
@@ -44,9 +44,9 @@ UniManifest({
 })
 ```
 
-相对路径以 `cwd` 为基准，不是进程的工作目录。目录不存在时插件会建出来。
+相对路径以 `cwd` 为基准，不是进程的工作目录。目录不存在时，插件创建目录。
 
-找不到 `manifest.config.*` 时插件不写文件，项目里手写的 `manifest.json` 保持原样。
+如果找不到 `manifest.config.*`，插件不写入文件。项目里手写的 `manifest.json` 保持原样。
 
 ## 读取 .env
 

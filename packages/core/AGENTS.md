@@ -20,7 +20,7 @@ pnpm -C packages/core dev       # tsdown --watch
 | `index.ts` | 插件工厂：`enforce: 'pre'` → `configResolved` 启动 watcher，一次性构建（`command === 'build'` 且无 `build.watch`）只调 `generateManifest`；没有 `buildEnd`，因为它在每次重建后都触发，关掉监听会断掉 watch 期间的同步 |
 | `watcher.ts` | 深模块 `createManifestWatcher`，对外只暴露 `{ options, unwatch }`；另有 `generateManifest`（c12 `loadConfig`，不建 watcher）；c12 选项由 `getConfigOptions` 统一生成，`defaultConfig` 按项目类型选择默认配置 |
 | `writer.ts` | `resolveOutputSpec` + `writeManifestJson(config, spec)`：目录优先级（uni-app x 回退到 `cwd`）、格式化、幂等写入 |
-| `defaults.ts` | `defaultManifestConfig`（uni-app）与 `defaultUniAppXManifestConfig`（uni-app x 蒸汽模式 + TypeScript） |
+| `defaults.ts` | `defaultManifestConfig`（uni-app）与 `defaultUniAppXManifestConfig`（uni-app x 蒸汽模式和 TypeScript） |
 | `project.ts` | `isUniAppXProject` / `hasUniAppXNode`：uni-app x 项目识别（配置节点、环境变量、`App.uvue`、已有 `manifest.json`） |
 | `config.ts` | `defineManifestConfig` + re-export types 包 |
 | `logger.ts` | `obug` 分类日志；仅内部使用，不从入口导出（入口只导出 `DebugType`） |
@@ -29,8 +29,8 @@ pnpm -C packages/core dev       # tsdown --watch
 - **无导入时副作用**：文件读写只发生在插件生命周期内，模块可以单独 import 测试。
 - **幂等写入**：`writeManifestJson` 先比对文件内容，相同则跳过写入（避免触发下游重编译），比较对象是最终字符串（含缩进、`eol`、末尾换行）；`outDir` 不存在时用 `mkdirSync` 建出来。
 - **没有配置文件就不写**：`loadConfig` / `watchConfig` 返回的 `_configFile` 为空时跳过写入（初次写入与 `onUpdate` 都要判断），否则会把用户手写的 `manifest.json` 换成默认值。
-- **输出规格与路径**：`resolveOutputSpec(options, uniAppX)` 是唯一的格式来源（`minify` 折成 `indent: 0`），writer 只照 spec 写；目录优先级 `outDir` → `UNI_INPUT_DIR` → uni-app x 的 `cwd` 或 uni-app 的 `cwd/src` 在 writer 内部，相对路径以 `cwd`（`VITE_ROOT_DIR`，未设置时 `process.cwd()`）为基准，环境变量每次写入重新读，并用 Vite 的 `normalizePath` 归一化成 POSIX 风格（Windows 上返回 `D:/…`）。
-- **uni-app x**：只支持蒸汽模式 + TypeScript + `.uvue`，不支持 VDOM 和 UTS。识别逻辑只在 `project.ts`，不要在 watcher 或 writer 里重复判断。`c12` 的 `defaultConfig` 是函数，按主配置 / 环境变量 / 文件选择 `defaultManifestConfig` 或 `defaultUniAppXManifestConfig`。最终配置含 `uni-app-x` 节点时，`resolveOutputSpec` 收到 `uniAppX: true`，没有 `outDir` 和 `UNI_INPUT_DIR` 时写到项目根目录。用户配置优先于默认值。
+- **输出规格与路径**：`resolveOutputSpec(options, uniAppX)` 是唯一的格式来源。它将 `minify` 转换为 `indent: 0`，其余字段原样传递。writer 按 spec 写入。目录优先级为 `outDir` → `UNI_INPUT_DIR` → uni-app x 的 `cwd` 或 uni-app 的 `cwd/src`。相对路径以 `cwd` 为基准。`cwd` 来自 `VITE_ROOT_DIR`，如果未设置则使用 `process.cwd()`。writer 在每次写入时重新读取环境变量，并使用 Vite 的 `normalizePath` 将路径规范化为 POSIX 风格（Windows 上返回 `D:/…`）。
+- **uni-app x**：只支持蒸汽模式、TypeScript 和 `.uvue` 文件。不支持 VDOM 模式和 UTS。识别逻辑只放在 `project.ts`。不要在 watcher 或 writer 中重复判断。`c12` 的 `defaultConfig` 是函数。它根据主配置、环境变量或项目文件选择 `defaultManifestConfig` 或 `defaultUniAppXManifestConfig`。如果最终配置包含 `uni-app-x` 节点，`resolveOutputSpec` 收到 `uniAppX: true`。如果未设置 `outDir` 和 `UNI_INPUT_DIR`，writer 写入项目根目录。用户配置优先于默认值。
 - **c12 配置源**：`watchConfig({ name: 'manifest', rcFile: false, packageJson: false, defaultConfig })`，所以只认 `manifest.config.(ts|mts|cts|js|cjs|mjs|json)`，不读 `.manifestrc`、不读 `package.json` 字段。`defaultConfig` 是函数，它在主配置加载后选择 uni-app 或 uni-app x 默认配置。
 - **首次写入时机**：配置加载成功后才写（配置语法错误不会留下空 `manifest.json`）。
 - **debug 类别**（`obug` 命名空间）：`options`（选项解析）、`config`（配置加载与变更）、`writer`（写入）；选项为 `true` 时全部开启，字符串只开一类，等效 `DEBUG=vite-plugin-uni-manifest:*`。

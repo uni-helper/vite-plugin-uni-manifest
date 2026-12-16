@@ -5,7 +5,7 @@ import process from 'node:process'
 import { normalizePath } from 'vite'
 import { debug } from './logger'
 
-/** Everything `writeManifestJson` needs to know about the file it produces. */
+/** The output file details that `writeManifestJson` needs. */
 export interface OutputSpec {
   /**
    * Base directory for a relative `outDir` and for the `src` fallback.
@@ -13,8 +13,9 @@ export interface OutputSpec {
    */
   cwd?: string
   /**
-   * Directory that receives `manifest.json`. Falls back to uni-app's
-   * `UNI_INPUT_DIR`, then to `cwd/src`.
+   * Directory that receives `manifest.json`.
+   * If this field is not set, the function uses `UNI_INPUT_DIR`.
+   * If `UNI_INPUT_DIR` is not set, the function uses `cwd/src`, or `cwd` for a uni-app x project.
    */
   outDir?: string
   /** Indentation for `JSON.stringify`; `0` writes minified JSON. */
@@ -23,13 +24,13 @@ export interface OutputSpec {
   /** Append `eol` after the closing brace. */
   finalNewline: boolean
   /**
-   * Write to the project root when `outDir` and `UNI_INPUT_DIR` are unset.
-   * Use this flag for a uni-app x project.
+   * Write to the project root when `outDir` and `UNI_INPUT_DIR` are not set.
+   * Set this field to `true` for a uni-app x project.
    */
   uniAppX?: boolean
 }
 
-/** Derive the output spec from resolved plugin options. */
+/** Build an `OutputSpec` from resolved plugin options. */
 export function resolveOutputSpec(
   options: Pick<ResolvedOptions, 'cwd' | 'outDir' | 'minify' | 'indent' | 'eol' | 'insertFinalNewline'>,
   uniAppX = false,
@@ -47,12 +48,12 @@ export function resolveOutputSpec(
 }
 
 /**
- * Absolute POSIX path of `manifest.json`.
- * `outDir` wins over `UNI_INPUT_DIR`. Without either one, a uni-app x project
- * uses `cwd` and a uni-app project uses `cwd/src`. Relative paths resolve
- * against the spec's `cwd`, not the process directory. The function reads
- * `UNI_INPUT_DIR` on every write, so a generator that sets the variable late
- * still writes to the right place.
+ * Return the absolute POSIX path of `manifest.json`.
+ * `outDir` has priority over `UNI_INPUT_DIR`.
+ * If neither is set, a uni-app x project uses `cwd` and a uni-app project uses `cwd/src`.
+ * Relative paths resolve against the spec's `cwd`, not the process directory.
+ * The function reads `UNI_INPUT_DIR` on each write.
+ * A generator can set the variable late and still write to the correct path.
  */
 function resolveManifestJsonPath(spec: OutputSpec): string {
   return normalizePath(
@@ -67,12 +68,12 @@ function resolveManifestJsonPath(spec: OutputSpec): string {
 /**
  * Write the manifest config to `manifest.json`.
  *
- * Skips the write when the content is unchanged, which keeps downstream
- * recompiles from firing on every config reload.
+ * The function skips the write when the file content is unchanged.
+ * This prevents downstream recompiles on each config reload.
  *
- * `config` must be a plain object: an array or a primitive is valid JSON but
- * uni-app cannot read it as a manifest, so refuse it before replacing a file
- * that may hold a working configuration.
+ * `config` must be a plain object.
+ * An array or a primitive is valid JSON, but uni-app cannot read it as a manifest.
+ * The function rejects these values before it replaces a file that may contain a working configuration.
  */
 export function writeManifestJson(config: any, spec: OutputSpec): void {
   if (Object.prototype.toString.call(config) !== '[object Object]') {
@@ -81,7 +82,7 @@ export function writeManifestJson(config: any, spec: OutputSpec): void {
   }
   const path = resolveManifestJsonPath(spec)
   let content = JSON.stringify(config, null, spec.indent)
-  // JSON.stringify always emits LF; convert to the requested end-of-line sequence
+  // JSON.stringify always emits LF. Convert LF to the requested end-of-line sequence.
   if (spec.eol !== '\n')
     content = content.replaceAll('\n', spec.eol)
   if (spec.finalNewline)
@@ -91,7 +92,7 @@ export function writeManifestJson(config: any, spec: OutputSpec): void {
     return
   }
   debug.writer('writing', path)
-  // `outDir` may point at a directory the project has not created yet
+  // The project may not contain the `outDir` directory yet.
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, content)
 }

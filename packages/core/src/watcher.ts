@@ -80,8 +80,9 @@ function prepareOptions(userOptions: UserOptions): ResolvedOptions {
 }
 
 /**
- * c12 merger for the `replaceArrays` option: defu joins arrays from every
- * source, this one lets the higher-priority array win as a whole.
+ * Merger for the `replaceArrays` option.
+ * `defu` joins arrays from every source.
+ * This merger lets the higher-priority array replace the lower-priority array as a whole.
  */
 const replaceArrayMerger = createDefu((object, key, value) => {
   if (Array.isArray(value)) {
@@ -92,11 +93,11 @@ const replaceArrayMerger = createDefu((object, key, value) => {
 }) as NonNullable<LoadConfigOptions<UserManifestConfig>['merger']>
 
 /**
- * Load `.env`, `.env.local`, `.env.{mode}` and `.env.{mode}.local` into
- * `process.env`, so `manifest.config.*` can read them.
+ * Load the environment files into `process.env`. Then `manifest.config.*` can
+ * read these values. The files use the same names that Vite reads.
  *
- * Vite's `loadEnv` only returns the values and filters by prefix (`VITE_` by
- * default), so ask for every key with an empty prefix and write them back here.
+ * Vite's `loadEnv` only returns the values and filters keys by prefix.
+ * The function uses an empty prefix and writes all values to `process.env`.
  */
 function loadDotenv(options: ResolvedOptions, mode?: string): void {
   if (!options.dotenv)
@@ -108,8 +109,8 @@ function getConfigOptions(options: ResolvedOptions): LoadConfigOptions<UserManif
   return {
     cwd: options.cwd,
     name: 'manifest',
-    // c12 calls this function after it loads the main config. The function can
-    // then select defaults from the config node, the environment, or the files.
+    // c12 calls this function after it loads the main config.
+    // The function selects the default config from the config node, environment variables, or project files.
     defaultConfig: ({ configs }) => isUniAppXProject(options.cwd, configs.main)
       ? defaultUniAppXManifestConfig
       : defaultManifestConfig,
@@ -120,16 +121,18 @@ function getConfigOptions(options: ResolvedOptions): LoadConfigOptions<UserManif
 }
 
 /**
- * Create a manifest watcher — the core deep module of this plugin.
+ * Create the manifest watcher, the core module of this plugin.
  *
- * Resolves options, watches `manifest.config.ts` (via c12) and syncs
- * every change to `manifest.json`. The initial write also creates the
- * file when missing — and only after the config loads successfully, so
- * a broken config file never leaves a placeholder `manifest.json` behind.
+ * The function resolves options, watches `manifest.config.ts` through c12, and
+ * writes each change to `manifest.json`.
+ * The first write also creates the file when it is missing.
+ * The first write runs only after the config loads successfully, so a broken
+ * config file does not leave a placeholder `manifest.json`.
  *
- * When the `debug` option is set, the corresponding logger namespaces
- * are enabled via `obug` — `true` enables every category,
- * a string enables only that one (e.g. `'writer'`).
+ * If the `debug` option is set, the function enables the matching logger
+ * categories through `obug`.
+ * `true` enables all categories. A string enables only that category, for
+ * example `'writer'`.
  *
  * @example
  * ```ts
