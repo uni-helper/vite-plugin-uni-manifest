@@ -18,6 +18,8 @@ hero:
 features:
   - title: TypeScript 配置
     details: 用 manifest.config.ts 写配置，字段提示来自 @uni-helper/uni-manifest-types，和官方文档对齐。
+  - title: uni-app x
+    details: 支持 uni-app x 蒸汽模式（vapor）+ TypeScript + .uvue。自动识别项目并写到项目根目录。
   - title: 跟随开发
     details: 开发期间监听 manifest.config.ts，改完自动写回 manifest.json；一次性构建只读一次，不建监听器。
   - title: .env 支持

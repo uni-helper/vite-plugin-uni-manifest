@@ -15,6 +15,7 @@ const guideSidebar = [
       { text: '介绍', link: '/guide/introduction' },
       { text: '安装', link: '/guide/installation' },
       { text: '使用', link: '/guide/usage' },
+      { text: 'uni-app x', link: '/guide/uni-app-x' },
     ],
   },
   {

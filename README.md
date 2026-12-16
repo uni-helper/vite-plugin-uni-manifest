@@ -18,6 +18,8 @@
 
 使用 TypeScript 来编写 uni-app 的 manifest.json。
 
+支持 uni-app x 蒸汽模式（vapor）+ TypeScript + `.uvue`。不支持 VDOM 模式和 UTS。
+
 📖 在线文档：[uni-helper.js.org](https://uni-helper.js.org/vite-plugin-uni-manifest)、[Netlify](https://vite-plugin-uni-manifest.netlify.app)、[Cloudflare Pages](https://vite-plugin-uni-manifest.pages.dev)。
 
 不想看文档？直接问 AI 🤖 <a href="https://deepwiki.com/uni-helper/vite-plugin-uni-manifest"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
@@ -50,6 +52,12 @@ export default defineConfig({
   ],
 })
 ```
+
+## uni-app x（蒸汽模式）
+
+uni-app x 项目使用根目录结构。插件自动识别 uni-app x 项目，把 `manifest.json` 写到项目根目录，并默认写入 `uni-app-x` 节点，启用 `vapor: true` 和 `vapor-default-script-lang: 'ts'`。你可以在 `manifest.config.ts` 中覆盖这些默认值。
+
+识别来源包括 `manifest.config.*` 的 `uni-app-x` 节点、`UNI_APP_X` / `UNI_APP_X_VAPOR` / `UNI_APP_X_DOM2` 环境变量、`App.uvue` 文件和已有 `manifest.json` 的 `uni-app-x` 节点。完整说明见 [uni-app x 指南](https://uni-helper.js.org/vite-plugin-uni-manifest/guide/uni-app-x)。
 
 ## 关联项目
 

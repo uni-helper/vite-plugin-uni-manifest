@@ -56,7 +56,9 @@ test/
 ├── prepare.test.ts     prepare()：提前写入、cwd/mode 覆盖、没有配置文件时不写
 ├── plugin.test.ts      插件工厂形状 + 生命周期
 ├── writer.test.ts      writeManifestJson：目录优先级 + 格式化 + 幂等写入
-├── defaults.test.ts    默认配置结构
+├── defaults.test.ts    默认配置结构（uni-app 与 uni-app x）
+├── project.test.ts     uni-app x 项目识别
+├── env.ts              测试环境变量清理辅助函数
 └── config.test.ts      defineManifestConfig 类型断言
 ```
 

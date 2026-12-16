@@ -20,7 +20,7 @@ import type { UserOptions } from '@uni-helper/vite-plugin-uni-manifest'
 declare function generateManifest(options?: UserOptions, mode?: string): Promise<void>
 ```
 
-加载配置并写一次 `manifest.json`，不创建监听器。`mode` 用于 `.env.{mode}`，默认 `process.env.NODE_ENV`。一次性构建用的就是它。
+加载配置并写一次 `manifest.json`，不创建监听器。`mode` 用于 `.env.{mode}`，默认 `process.env.NODE_ENV`。一次性构建用的就是它。函数会自动识别 uni-app x 项目。
 
 ## 持续监听
 
@@ -53,7 +53,7 @@ const spec = resolveOutputSpec({
 writeManifestJson({ name: 'my-project' }, spec)
 ```
 
-`resolveOutputSpec()` 把选项折成 `OutputSpec`：`minify` 变成 `indent: 0`，其余字段原样传递。`writeManifestJson()` 负责目录优先级、格式化、幂等写入和建目录。
+`resolveOutputSpec(options, uniAppX)` 把选项折成 `OutputSpec`：`minify` 变成 `indent: 0`，其余字段原样传递。第二个参数标记 uni-app x 项目，默认是 `false`。`writeManifestJson()` 负责目录优先级、格式化、幂等写入和建目录。没有 `outDir` 和 `UNI_INPUT_DIR` 时，uni-app x 项目写到 `cwd`，uni-app 项目写到 `cwd/src`。
 
 写入前会检查内容是不是对象，数组或原始值直接抛 `TypeError`，不会覆盖已有的 `manifest.json`。
 
@@ -79,7 +79,7 @@ import type {
 | `UserOptions` | `Options` 的 `Partial`，插件工厂接收的类型 |
 | `ResolvedOptions` | 补齐默认值后的选项 |
 | `DebugType` | 调试类别：`'options' \| 'config' \| 'writer'` |
-| `OutputSpec` | writer 需要的输出规格：`cwd`、`outDir`、`indent`、`eol`、`finalNewline` |
+| `OutputSpec` | writer 需要的输出规格：`cwd`、`outDir`、`indent`、`eol`、`finalNewline`、`uniAppX` |
 | `PrepareOptions` | `prepare()` 的参数：`cwd`、`mode` |
 | `UniManifestPlugin` | 插件实例，带 `prepare()` |
 | `ManifestWatcher` | watcher：`options` 和 `unwatch()` |

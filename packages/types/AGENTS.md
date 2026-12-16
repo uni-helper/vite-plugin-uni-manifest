@@ -18,6 +18,7 @@ pnpm -C packages/types build   # tsdown → dist/index.mjs + dist/index.d.mts
 - **键名**：manifest 里带 `-` 的键（`app-plus`、`mp-weixin`、`uni-app-x`、`background@night`）用引号包起来；普通 camelCase 键不加引号。
 - **索引签名**：节点型接口末尾保留 `[x: string]: any`，让官方新增但类型未收录的字段仍能写入；叶子配置（如 `AppHarmonyDistributeSigningConfig`）可以不加。
 - 类型是包的公开 API：接口改名或删除字段都算破坏性变更，`packages/core` 还会通过 `src/config.ts` 把整包 re-export 出去。
+- `UniAppX` 覆盖 uni-app x 的 manifest 配置，包括蒸汽模式字段 `vapor`、`vapor-default-script-lang` 等。新增字段时对照官方 manifest 页面核对类型和默认值，并重新生成 schema。
 
 ## 更新流程
 

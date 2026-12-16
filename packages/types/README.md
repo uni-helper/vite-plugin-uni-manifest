@@ -10,7 +10,7 @@
   <a href="https://github.com/ModyQyW"><img src="https://img.shields.io/badge/Author%20%26%20Maintainer-ModyQyW-blue?style=for-the-badge" alt="Author & Maintainer"></a>
 </p>
 
-为 `uni-app` 的 `manifest.json` 提供 TypeScript 类型。
+为 `uni-app` 和 `uni-app x` 的 `manifest.json` 提供 TypeScript 类型。uni-app x 支持蒸汽模式（vapor）和 TypeScript。
 
 完整文档见 [uni-helper.js.org](https://uni-helper.js.org/vite-plugin-uni-manifest)，另有 [Netlify](https://vite-plugin-uni-manifest.netlify.app) 和 [Cloudflare Pages](https://vite-plugin-uni-manifest.pages.dev) 镜像。
 

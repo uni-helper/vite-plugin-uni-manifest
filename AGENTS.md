@@ -62,9 +62,10 @@ pnpm release                    # bumpp：改 4 个 package.json 的版本并打
 | 路径 | 职责 |
 | --- | --- |
 | `packages/core/src/index.ts` | Vite 插件入口：`enforce: 'pre'`，`configResolved` 里启动 watcher（`command === 'build'` 且没有 `build.watch` 时只调一次 `generateManifest`）；插件不 `unwatch`，否则 watch 期间第一次 `buildEnd` 后同步就断了 |
-| `packages/core/src/watcher.ts` | 深模块 `createManifestWatcher`：选项解析 + c12 监听 + 首次写入；一次性构建走同文件的 `generateManifest`（c12 `loadConfig`）；`dotenv` 用 Vite 的 `loadEnv`（空前缀）写回 `process.env`，`replaceArrays` 映射到 c12 的 `merger`；找不到 `manifest.config.*` 时不写文件（避免覆盖手写的 `manifest.json`） |
-| `packages/core/src/writer.ts` | `resolveOutputSpec` 把已解析选项折成 `OutputSpec`，`writeManifestJson(config, spec)` 负责目录优先级（`outDir` → `UNI_INPUT_DIR` → `cwd/src`，相对路径以 `cwd` 为基准，环境变量每次写入重读）、格式化与幂等写入 |
-| `packages/core/src/defaults.ts` | `defaultManifestConfig`（c12 的 `defaultConfig`） |
+| `packages/core/src/watcher.ts` | 深模块 `createManifestWatcher`：选项解析 + c12 监听 + 首次写入；一次性构建走同文件的 `generateManifest`（c12 `loadConfig`）；`dotenv` 用 Vite 的 `loadEnv`（空前缀）写回 `process.env`，`replaceArrays` 映射到 c12 的 `merger`；找不到 `manifest.config.*` 时不写文件（避免覆盖手写的 `manifest.json`）；`defaultConfig` 是函数，按项目类型选择默认配置 |
+| `packages/core/src/writer.ts` | `resolveOutputSpec` 把已解析选项折成 `OutputSpec`，`writeManifestJson(config, spec)` 负责目录优先级（`outDir` → `UNI_INPUT_DIR` → uni-app x 的 `cwd` 或 uni-app 的 `cwd/src`，相对路径以 `cwd` 为基准，环境变量每次写入重读）、格式化与幂等写入 |
+| `packages/core/src/project.ts` | `isUniAppXProject` / `hasUniAppXNode`：uni-app x 项目识别（配置节点、环境变量、`App.uvue`、已有 `manifest.json`） |
+| `packages/core/src/defaults.ts` | `defaultManifestConfig`（uni-app）与 `defaultUniAppXManifestConfig`（uni-app x 蒸汽模式 + TypeScript） |
 | `packages/core/src/config.ts` | `defineManifestConfig` 辅助函数，并 re-export 整个 types 包 |
 | `packages/core/src/logger.ts` | `obug` 封装的分类日志（`options` / `config` / `writer`） |
 | `packages/core/src/types.ts` | `Options` / `UserOptions` / `ResolvedOptions` / `DebugType` |
@@ -88,3 +89,7 @@ pnpm release                    # bumpp：改 4 个 package.json 的版本并打
 - **发布**：`pnpm release`（bumpp 同步 4 个 `package.json` 的版本并打 `v*` tag）→ `release.yml` 用 changelogithub 建 GitHub Release，再 `pnpm -r publish`。
 - **更新类型**：按 `.agents/skills/bump-types/SKILL.md` 对照 DCloud 官方文档（`uniapp.dcloud.net.cn/collocation/manifest.html`、`doc.dcloud.net.cn/uni-app-x/collocation/manifest.html` 及其外链）核对字段与注释。
 - **文档同步**：README、CONTRIBUTING、各包 README 会随包发布，改脚本、选项、导出名时要一并更新。
+- **uni-app x 支持范围**：只支持蒸汽模式（vapor）+ TypeScript + `.uvue`。不支持 VDOM 模式和 UTS。识别顺序固定为配置节点 → 环境变量（`UNI_APP_X=false` 直接排除）→ `App.uvue` → 已有 `manifest.json` 节点，逻辑集中在 `packages/core/src/project.ts`。
+- **uni-app x 默认值**：`defaultUniAppXManifestConfig` 写入 `uni-app-x: { vapor: true, 'vapor-default-script-lang': 'ts' }`，不写 `app-plus`、`mp-weixin`、`vueVersion` 等 uni-app 字段。用户配置优先于默认值。
+- **uni-app x 输出目录**：没有 `outDir` 和 `UNI_INPUT_DIR` 时写到项目根目录（`cwd`），不写到 `src/`。最终配置含 `uni-app-x` 节点时启用这个回退。
+- **uni-app x 测试**：`test/project.test.ts` 测识别规则，`test/load-config.test.ts` 用真实 c12 测生成。测试结束后恢复 `UNI_APP_X`、`UNI_APP_X_VAPOR`、`UNI_APP_X_DOM2`、`UNI_INPUT_DIR`。

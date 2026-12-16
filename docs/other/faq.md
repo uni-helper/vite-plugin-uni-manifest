@@ -82,6 +82,12 @@ await generateManifest(
 
 这种方式只生成一次，开发期间改配置需要重新执行脚本。插件仍可以被 Vite 加载，用于运行期间的同步；首次启动由脚本兜底。
 
+## 支持 uni-app x 吗
+
+支持。uni-app x 只支持蒸汽模式、TypeScript 和 `.uvue`。VDOM 模式和 UTS 不在支持范围内。见 [uni-app x](/guide/uni-app-x)。
+
+uni-app x 项目把 `manifest.json` 放在项目根目录。插件没有设置 `outDir` 和 `UNI_INPUT_DIR` 时也写到项目根目录，不写到 `src/`。
+
 ## 改完 manifest.config.ts 为什么要重启
 
 uni-app 只在启动时读一次 `manifest.json` 并做进程级缓存。文件变了既不会触发 HMR，也不会触发整页刷新，即使 `vite build --watch` 重建也还是用旧配置。插件能保证文件是最新的，但没法让已经启动的 uni-app 重新读。
@@ -99,6 +105,8 @@ pnpm i -D nodemon
   }
 }
 ```
+
+> 提示：uni-app x 项目把上面的 `src/manifest.json` 改成 `manifest.json`。
 
 ## 配置文件导入的模块不会热更新
 

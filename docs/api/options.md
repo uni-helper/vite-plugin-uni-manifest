@@ -24,7 +24,9 @@ UniManifest({
 | 选项 | 类型 | 默认值 | 起始 | 说明 |
 | --- | --- | --- | --- | --- |
 | `cwd` | `string` | `process.env.VITE_ROOT_DIR`，没有时 `process.cwd()` | v0.2.12 | 从这里查找 `manifest.config.*` |
-| `outDir` | `string` | `UNI_INPUT_DIR`，没有时 `cwd/src` | v0.5.1 | `manifest.json` 的输出目录。相对路径以 `cwd` 为基准，目录不存在会自动创建 |
+| `outDir` | `string` | `UNI_INPUT_DIR`，没有时 uni-app 用 `cwd/src`，uni-app x 用 `cwd` | v0.5.1 | `manifest.json` 的输出目录。相对路径以 `cwd` 为基准，目录不存在会自动创建 |
+
+uni-app x 项目没有设置 `outDir` 和 `UNI_INPUT_DIR` 时，`manifest.json` 写到项目根目录。见 [uni-app x](/guide/uni-app-x)。
 
 `cwd` 和 `outDir` 一起解决 monorepo 的路径问题：
 

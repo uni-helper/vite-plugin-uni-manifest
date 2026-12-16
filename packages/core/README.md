@@ -14,7 +14,7 @@
   <a href="https://github.com/ModyQyW"><img src="https://img.shields.io/badge/Maintainer-ModyQyW-blue?style=for-the-badge" alt="Maintainer"></a>
 </p>
 
-使用 TypeScript 编写 `uni-app` 的 `manifest.json`。
+使用 TypeScript 编写 `uni-app` 的 `manifest.json`。支持 uni-app x 蒸汽模式（vapor）+ TypeScript + `.uvue`。
 
 完整文档见 [uni-helper.js.org](https://uni-helper.js.org/vite-plugin-uni-manifest)，另有 [Netlify](https://vite-plugin-uni-manifest.netlify.app) 和 [Cloudflare Pages](https://vite-plugin-uni-manifest.pages.dev) 镜像。
 
@@ -60,6 +60,21 @@ export default defineManifestConfig({
   name: 'my-project',
 })
 ```
+
+## uni-app x（蒸汽模式）
+
+插件支持 uni-app x 蒸汽模式 + TypeScript + `.uvue`。不支持 VDOM 模式和 UTS。
+
+uni-app x 项目使用项目根目录结构。插件自动识别 uni-app x 项目，并把 `manifest.json` 写到项目根目录。默认配置写入 `uni-app-x` 节点，并启用 `vapor: true` 和 `vapor-default-script-lang: 'ts'`。用户配置优先于默认值。
+
+识别来源按顺序为：
+
+1. `manifest.config.*` 的 `uni-app-x` 节点。
+2. 环境变量 `UNI_APP_X`、`UNI_APP_X_VAPOR` 或 `UNI_APP_X_DOM2`。
+3. 项目根目录或 `UNI_INPUT_DIR` 中的 `App.uvue`。
+4. 现有 `manifest.json` 中的 `uni-app-x` 节点。
+
+完整说明见在线文档的 [uni-app x 指南](https://uni-helper.js.org/vite-plugin-uni-manifest/guide/uni-app-x)。
 
 ## 插件配置
 
@@ -110,7 +125,7 @@ interface UserOptions {
 
   /**
    * 生成 `manifest.json` 的输出目录。
-   * 未设置时使用 uni-app 的 `UNI_INPUT_DIR`（或 `cwd/src`）。
+   * 未设置时使用 uni-app 的 `UNI_INPUT_DIR`。该变量不存在时，uni-app 项目写 `cwd/src`，uni-app x 项目写 `cwd`。
    * 相对路径基于 `cwd` 解析，和读取配置的目录一致。
    * @default undefined
    * @since 0.5.1
@@ -350,7 +365,8 @@ export default defineConfig({
 index.ts          Vite 插件入口，按命令选择 createManifestWatcher 或 generateManifest
 watcher.ts        深模块 — 选项解析 + c12 配置监听 / 一次性加载 + 文件写入
 writer.ts         文件 I/O — resolveOutputSpec / writeManifestJson（路径、格式化、幂等写入）
-defaults.ts       静态数据 — 默认 manifest 配置
+defaults.ts       静态数据 — uni-app 与 uni-app x 的默认 manifest 配置
+project.ts        uni-app x 项目识别（配置节点 / 环境变量 / App.uvue / manifest.json）
 config.ts         defineManifestConfig 辅助函数 + 类型重导出
 logger.ts         分类调试日志（obug）
 types.ts          公共类型定义（Options / UserOptions / ResolvedOptions / DebugType）
@@ -378,7 +394,8 @@ index.ts
 
 - **深模块设计**：`createManifestWatcher()` 是唯一的核心 interface，选项解析、配置监听、文件写入全部作为 implementation 细节隐藏其后。测试直接通过这一个 interface 验证端到端行为。`generateManifest()` 只服务一次性构建，共用同一套选项解析与 c12 配置。
 - **无导入时副作用**：所有文件系统操作（路径解析、文件写入）都在插件生命周期内执行，而非模块导入时。这使得模块可独立测试。
-- **输出规格只有一份**：`resolveOutputSpec(options)` 把已经解析过的选项折成 `OutputSpec`（目录、缩进、换行符、末尾换行），`minify` 在这里折成 `indent: 0`；writer 不再重复算默认值。目录优先级（`outDir` → `UNI_INPUT_DIR` → `cwd/src`）也在 writer 内，相对路径以 `cwd` 为基准，环境变量每次写入重新读，不缓存。
+- **输出规格只有一份**：`resolveOutputSpec(options, uniAppX)` 把已经解析过的选项折成 `OutputSpec`（目录、缩进、换行符、末尾换行、uni-app x 标记），`minify` 在这里折成 `indent: 0`；writer 不再重复算默认值。目录优先级（`outDir` → `UNI_INPUT_DIR` → uni-app x 的 `cwd` 或 uni-app 的 `cwd/src`）也在 writer 内，相对路径以 `cwd` 为基准，环境变量每次写入重新读，不缓存。
+- **uni-app x 自动识别**：`project.ts` 集中判断项目类型。`c12` 的 `defaultConfig` 是函数，它在主配置加载后按识别结果选择默认配置。最终配置含 `uni-app-x` 节点时，writer 使用项目根目录作为默认输出目录。
 - **c12 配置加载**：持续运行时用 `c12` 的 `watchConfig` 实现 `manifest.config.ts` 的监听和热更新，一次性构建用 `loadConfig`，两条路径支持同样的 `.ts`、`.mts`、`.js`、`.json` 等格式，也共用同一份 c12 选项；`replaceArrays` 落到 c12 的 `merger`。
 - **没有配置文件就不写**：找不到 `manifest.config.*` 时跳过写入，不会把项目里手写的 `manifest.json` 换成默认值；`outDir` 指向的目录不存在时会先建出来。
 - **幂等写入**：`writeManifestJson` 在内容未变化时跳过写入，避免触发下游不必要的重编译。
